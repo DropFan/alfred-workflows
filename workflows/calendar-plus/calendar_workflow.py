@@ -634,7 +634,6 @@ def lunar_week_text(
     week: List[dt.date], month: int, settings: Settings
 ) -> str:
     cells = []
-    events = []
     for day in week:
         if day.month != month and not settings.show_outside_days:
             cells.append(LUNAR_CELL_SPACE * 3)
@@ -644,21 +643,13 @@ def lunar_week_text(
         if not label:
             cells.append(LUNAR_CELL_SPACE * 3)
         else:
-            cells.append(label + LUNAR_CELL_SPACE)
-
-        if event_name:
-            day_text = f"{day.day:02d}"
-            if day.month != month:
-                day_text = f"({day_text})"
-            events.append(f"{day_text}{event_icon}")
+            icon_slot = event_icon or LUNAR_CELL_SPACE
+            cells.append(icon_slot + label)
 
     grid = "".join(cells).rstrip()
     if not grid:
         return ""
-    text = f" {grid}"
-    if events:
-        text += "　｜ " + " · ".join(events)
-    return text
+    return f" {grid}"
 
 
 def month_overlaps_lunar_range(year: int, month: int) -> bool:
@@ -882,7 +873,7 @@ def self_test() -> int:
     english_items = build_items("aug 2026", today, english)
     assert english_items[0]["title"] == "August 2026 · Lunar 丙午年六月至七月"
     assert english_items[2]["arg"] == "2026-08-01"
-    assert english_items[2]["subtitle"] == " " + LUNAR_CELL_SPACE * 18 + "十九"
+    assert english_items[2]["subtitle"] == " " + LUNAR_CELL_SPACE * 19 + "十九"
     assert english_items[2]["title"].count(FIGURE_SPACE) == 12
     assert any("[07]" in item["title"] for item in english_items)
     assert all(item.get("arg") for item in english_items[2:])
@@ -892,17 +883,17 @@ def self_test() -> int:
     assert chinese_items[1]["title"].strip().startswith("一")
     assert any("(27)" in item["title"] for item in chinese_items)
     assert chinese_items[4]["subtitle"] == (
-        " 廿八　廿九　三十　七月　初二　初三　初四"
+        " 　廿八　廿九　三十　七月　初二　初三　初四"
     )
-    assert "立秋" in chinese_items[3]["subtitle"]
-    assert "｜ 07🍃" in chinese_items[3]["subtitle"]
+    assert "🍃立秋" in chinese_items[3]["subtitle"]
+    assert "｜" not in chinese_items[3]["subtitle"]
     assert "·" not in chinese_items[3]["subtitle"]
     assert "日期列对齐" in chinese_items[1]["subtitle"]
     assert all("uid" not in item for item in chinese_items[2:])
     multi_event_items = build_items("2027年2月", dt.date(2027, 2, 1), chinese)
     multi_event_subtitle = multi_event_items[2]["subtitle"]
-    assert "立春　除夕　春节" in multi_event_subtitle
-    assert multi_event_subtitle.endswith("｜ 04🌱 · 05🧨 · 06🧧")
+    assert "🌱立春🧨除夕🧧春节" in multi_event_subtitle
+    assert "｜" not in multi_event_subtitle
     no_lunar_items = build_items("2026年8月", today, no_lunar)
     assert no_lunar_items[0]["title"] == "2026年8月"
     assert "农历" not in no_lunar_items[1]["subtitle"]
