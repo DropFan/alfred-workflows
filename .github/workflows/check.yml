@@ -1,0 +1,13 @@
+name: Check Workflows
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  calendar-plus:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check Calendar Plus
+        run: scripts/check-workflow.sh workflows/calendar-plus
