@@ -1,0 +1,31 @@
+# Alfred Workflows
+
+一组轻量、独立发布的 Alfred 5 Workflows。
+
+## Workflows
+
+| Workflow | 功能 | 状态 |
+| --- | --- | --- |
+| [Calendar Plus](workflows/calendar-plus/) | 月历、农历、传统节日和二十四节气 | 待导入 |
+| [Weather Plus](workflows/weather-plus/) | 当前、小时级和未来天气查询 | 待导入 |
+
+## 目录
+
+```text
+alfred-workflows/
+├── workflows/          # 每个 Workflow 的独立源码和说明
+├── scripts/            # 公共打包与检查脚本
+├── .gitignore
+└── README.md
+```
+
+每个 Workflow 独立维护版本号。发布标签使用 `<workflow>-v<version>`，例如
+`calendar-plus-v1.8.1`。GitHub Release 附加对应的 `.alfredworkflow` 安装包。
+
+项目采用 [MIT License](LICENSE)。
+
+## 开发约定
+
+- 不提交 `prefs.plist`、缓存、日志、个人路径和本地密钥。
+- Workflow 的 `info.plist`、图标、源码、README 和 CHANGELOG 放在各自目录。
+- 打包产物只上传到 GitHub Release，不提交到仓库。
