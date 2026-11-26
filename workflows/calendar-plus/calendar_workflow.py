@@ -194,6 +194,7 @@ SOLAR_TERM_ICONS = {
 }
 LUNAR_CELL_SPACE = "\u3000"
 FIGURE_SPACE = "\u2007"
+DAY_COLUMN_GAP = "   "
 SOLAR_TERM_MINUTES = (
     0,
     21208,
@@ -636,15 +637,16 @@ def lunar_week_text(
     cells = []
     for day in week:
         if day.month != month and not settings.show_outside_days:
-            cells.append(LUNAR_CELL_SPACE * 3)
+            cells.append(LUNAR_CELL_SPACE * 4)
             continue
         event_icon, event_name = lunar_event(day)
         label = event_name or lunar_day_label(day)
         if not label:
-            cells.append(LUNAR_CELL_SPACE * 3)
+            cells.append(LUNAR_CELL_SPACE * 4)
+        elif event_icon:
+            cells.append(label + event_icon + LUNAR_CELL_SPACE)
         else:
-            icon_slot = event_icon or LUNAR_CELL_SPACE
-            cells.append(label + icon_slot)
+            cells.append(label + LUNAR_CELL_SPACE * 2)
 
     grid = "".join(cells).rstrip()
     if not grid:
@@ -701,7 +703,9 @@ def build_items(
         },
         {
             "uid": "calendar-weekdays",
-            "title": " ".join(f" {name:^2} " for name in ordered_weekdays(settings)),
+            "title": DAY_COLUMN_GAP.join(
+                f" {name:^2} " for name in ordered_weekdays(settings)
+            ),
             "subtitle": calendar_hint,
             "valid": False,
         },
@@ -722,7 +726,7 @@ def build_items(
                 subtitle = lunar_text
         items.append(
             {
-                "title": " ".join(
+                "title": DAY_COLUMN_GAP.join(
                     day_cell(day, month, today, settings) for day in week
                 ).rstrip(),
                 "subtitle": subtitle,
@@ -873,7 +877,7 @@ def self_test() -> int:
     english_items = build_items("aug 2026", today, english)
     assert english_items[0]["title"] == "August 2026 · Lunar 丙午年六月至七月"
     assert english_items[2]["arg"] == "2026-08-01"
-    assert english_items[2]["subtitle"] == " " + LUNAR_CELL_SPACE * 18 + "十九"
+    assert english_items[2]["subtitle"] == " " + LUNAR_CELL_SPACE * 24 + "十九"
     assert english_items[2]["title"].count(FIGURE_SPACE) == 12
     assert any("[07]" in item["title"] for item in english_items)
     assert all(item.get("arg") for item in english_items[2:])
@@ -883,16 +887,16 @@ def self_test() -> int:
     assert chinese_items[1]["title"].strip().startswith("一")
     assert any("(27)" in item["title"] for item in chinese_items)
     assert chinese_items[4]["subtitle"] == (
-        " 廿八　廿九　三十　七月　初二　初三　初四"
+        " 廿八　　廿九　　三十　　七月　　初二　　初三　　初四"
     )
-    assert "立秋🍃" in chinese_items[3]["subtitle"]
+    assert "立秋🍃　" in chinese_items[3]["subtitle"]
     assert "｜" not in chinese_items[3]["subtitle"]
     assert "·" not in chinese_items[3]["subtitle"]
     assert "日期列对齐" in chinese_items[1]["subtitle"]
     assert all("uid" not in item for item in chinese_items[2:])
     multi_event_items = build_items("2027年2月", dt.date(2027, 2, 1), chinese)
     multi_event_subtitle = multi_event_items[2]["subtitle"]
-    assert "立春🌱除夕🧨春节🧧" in multi_event_subtitle
+    assert "立春🌱　除夕🧨　春节🧧" in multi_event_subtitle
     assert "｜" not in multi_event_subtitle
     no_lunar_items = build_items("2026年8月", today, no_lunar)
     assert no_lunar_items[0]["title"] == "2026年8月"

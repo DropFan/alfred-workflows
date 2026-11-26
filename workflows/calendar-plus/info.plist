@@ -171,7 +171,7 @@
 - 上月：cal &lt; / cal , / cal ， / cal 《
 - 下月：cal &gt; / cal . / cal 。 / cal 》
 - 年月标题同时显示该公历月覆盖的农历干支年和月份范围
-- 每周副标题使用固定七列“农历日期或事件名称 + 图标位”，普通日期使用等宽空白占位
+- 公历与农历统一使用加宽七列；农历每格为“日期或事件名称 + 图标位 + 间隔”
 - 在任意周按回车：使用系统 Calendar 打开所配置的日、周或月视图
 
 配置：
@@ -379,7 +379,7 @@
 	<key>variablesdontexport</key>
 	<array/>
 	<key>version</key>
-	<string>1.7.1</string>
+	<string>1.8.0</string>
 	<key>webaddress</key>
 	<string></string>
 </dict>
