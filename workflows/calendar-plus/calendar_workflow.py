@@ -192,6 +192,11 @@ SOLAR_TERM_ICONS = {
     "小寒": "🥶",
     "大寒": "🧤",
 }
+SEMANTIC_ICONS = tuple(LUNAR_FESTIVAL_ICONS.values()) + tuple(
+    SOLAR_TERM_ICONS.values()
+)
+LUNAR_CELL_SPACE = "\u3000"
+LUNAR_CELL_GAP = "\u2009"
 SOLAR_TERM_MINUTES = (
     0,
     21208,
@@ -244,7 +249,7 @@ TEXT = {
         "navigate": "Previous <    > Next",
         "today": "Today is shown in brackets",
         "outside": "; dates in parentheses are from adjacent months",
-        "lunar": "; subtitles pair each date with its lunar date; press ↩ to open the week",
+        "lunar": "; lunar dates align with weekdays; press ↩ to open the week",
         "lunar_unavailable": "; this month is outside the supported lunar date range",
         "week": "{start} - {end}  ·  ↩ Open this {view} in Calendar",
         "invalid": "Unable to understand the date",
@@ -272,7 +277,7 @@ TEXT = {
         "navigate": "上月 <　　> 下月",
         "today": "方括号表示今天",
         "outside": "，圆括号表示跨月日期",
-        "lunar": "；副标题按“日期 农历”配对；↩ 打开该周",
+        "lunar": "；副标题与日期列对齐；↩ 打开该周",
         "lunar_unavailable": "；该月超出农历数据支持范围",
         "week": "{start} 至 {end}  ·  ↩ 打开{view}",
         "invalid": "无法识别日期",
@@ -613,17 +618,21 @@ def day_cell(day: dt.date, month: int, today: dt.date, settings: Settings) -> st
 def lunar_week_text(
     week: List[dt.date], month: int, settings: Settings
 ) -> str:
-    pairs = []
+    cells = []
     for day in week:
         if day.month != month and not settings.show_outside_days:
+            cells.append(LUNAR_CELL_SPACE * 3)
             continue
-        day_text = f"{day.day:02d}"
-        if day.month != month:
-            day_text = f"({day_text})"
         label = lunar_label(day)
-        if label:
-            pairs.append(f"{day_text} {label}")
-    return " · ".join(pairs)
+        if not label:
+            cells.append(LUNAR_CELL_SPACE * 3)
+        elif label.startswith(SEMANTIC_ICONS):
+            cells.append(label)
+        else:
+            cells.append(label + LUNAR_CELL_SPACE)
+
+    text = LUNAR_CELL_GAP.join(cells).rstrip()
+    return f" {text}" if text else ""
 
 
 def month_overlaps_lunar_range(year: int, month: int) -> bool:
@@ -847,6 +856,8 @@ def self_test() -> int:
     english_items = build_items("aug 2026", today, english)
     assert english_items[0]["title"] == "August 2026 · Lunar 丙午年六月至七月"
     assert english_items[2]["arg"] == "2026-08-01"
+    assert english_items[2]["subtitle"].endswith("十九")
+    assert english_items[2]["subtitle"].count(LUNAR_CELL_GAP) == 6
     assert any("[07]" in item["title"] for item in english_items)
     assert all(item.get("arg") for item in english_items[2:])
 
@@ -854,12 +865,19 @@ def self_test() -> int:
     assert chinese_items[0]["title"] == "2026年8月 · 农历丙午年六月至七月"
     assert chinese_items[1]["title"].strip().startswith("一")
     assert any("(27)" in item["title"] for item in chinese_items)
-    assert (
-        "10 廿八 · 11 廿九 · 12 三十 · 13 七月 · 14 初二 · 15 初三 · 16 初四"
-        == chinese_items[4]["subtitle"]
-    )
-    assert "07 🍃立秋" in chinese_items[3]["subtitle"]
-    assert "日期 农历" in chinese_items[1]["subtitle"]
+    assert chinese_items[4]["subtitle"].split(LUNAR_CELL_GAP) == [
+        " 廿八　",
+        "廿九　",
+        "三十　",
+        "七月　",
+        "初二　",
+        "初三　",
+        "初四",
+    ]
+    assert "🍃立秋" in chinese_items[3]["subtitle"]
+    assert "07 " not in chinese_items[3]["subtitle"]
+    assert "·" not in chinese_items[3]["subtitle"]
+    assert "日期列对齐" in chinese_items[1]["subtitle"]
     assert all("uid" not in item for item in chinese_items[2:])
     no_lunar_items = build_items("2026年8月", today, no_lunar)
     assert no_lunar_items[0]["title"] == "2026年8月"
