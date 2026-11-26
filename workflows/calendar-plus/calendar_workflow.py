@@ -397,24 +397,29 @@ def solar_terms_for_year(year: int) -> Dict[dt.date, str]:
     return result
 
 
-def lunar_event_label(day: dt.date) -> str:
+def lunar_event(day: dt.date) -> Tuple[str, str]:
     try:
         lunar = lunar_from_solar(day)
     except ValueError:
-        return ""
+        return "", ""
 
     if not lunar.is_leap_month:
         festival = LUNAR_FESTIVALS.get((lunar.month, lunar.day))
         if festival:
-            return f"{LUNAR_FESTIVAL_ICONS[festival]}{festival}"
+            return LUNAR_FESTIVAL_ICONS[festival], festival
         if lunar.month == 12 and lunar.day == lunar_month_days(lunar.year, 12):
-            return f"{LUNAR_FESTIVAL_ICONS['除夕']}除夕"
+            return LUNAR_FESTIVAL_ICONS["除夕"], "除夕"
 
     solar_term = solar_terms_for_year(day.year).get(day)
     if solar_term:
-        return f"{SOLAR_TERM_ICONS[solar_term]}{solar_term}"
+        return SOLAR_TERM_ICONS[solar_term], solar_term
 
-    return ""
+    return "", ""
+
+
+def lunar_event_label(day: dt.date) -> str:
+    icon, name = lunar_event(day)
+    return f"{icon}{name}" if name else ""
 
 
 def lunar_day_label(day: dt.date) -> str:
@@ -634,25 +639,25 @@ def lunar_week_text(
         if day.month != month and not settings.show_outside_days:
             cells.append(LUNAR_CELL_SPACE * 3)
             continue
-        label = lunar_day_label(day)
+        event_icon, event_name = lunar_event(day)
+        label = event_name or lunar_day_label(day)
         if not label:
             cells.append(LUNAR_CELL_SPACE * 3)
         else:
             cells.append(label + LUNAR_CELL_SPACE)
 
-        event = lunar_event_label(day)
-        if event:
+        if event_name:
             day_text = f"{day.day:02d}"
             if day.month != month:
                 day_text = f"({day_text})"
-            events.append(f"{day_text} {event}")
+            events.append(f"{day_text}{event_icon}")
 
     grid = "".join(cells).rstrip()
     if not grid:
         return ""
     text = f" {grid}"
     if events:
-        text += "　｜ " + "　".join(events)
+        text += "　｜ " + " · ".join(events)
     return text
 
 
@@ -889,11 +894,15 @@ def self_test() -> int:
     assert chinese_items[4]["subtitle"] == (
         " 廿八　廿九　三十　七月　初二　初三　初四"
     )
-    assert "｜ 07 🍃立秋" in chinese_items[3]["subtitle"]
-    assert "廿五" in chinese_items[3]["subtitle"]
+    assert "立秋" in chinese_items[3]["subtitle"]
+    assert "｜ 07🍃" in chinese_items[3]["subtitle"]
     assert "·" not in chinese_items[3]["subtitle"]
     assert "日期列对齐" in chinese_items[1]["subtitle"]
     assert all("uid" not in item for item in chinese_items[2:])
+    multi_event_items = build_items("2027年2月", dt.date(2027, 2, 1), chinese)
+    multi_event_subtitle = multi_event_items[2]["subtitle"]
+    assert "立春　除夕　春节" in multi_event_subtitle
+    assert multi_event_subtitle.endswith("｜ 04🌱 · 05🧨 · 06🧧")
     no_lunar_items = build_items("2026年8月", today, no_lunar)
     assert no_lunar_items[0]["title"] == "2026年8月"
     assert "农历" not in no_lunar_items[1]["subtitle"]
