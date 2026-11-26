@@ -204,9 +204,9 @@ TEXT = {
         "navigate": "Use {keyword} < and {keyword} > to move between months",
         "today": "Today is shown in brackets",
         "outside": "; dates in parentheses are from adjacent months",
-        "lunar": "; subtitles show the Chinese lunar calendar, festivals, and solar terms",
+        "lunar": "; subtitles pair each date with its lunar date; press ↩ to open the week",
         "lunar_unavailable": "; this month is outside the supported lunar date range",
-        "week": "{lunar}{start} - {end}  ·  ↩ Open this {view} in Calendar",
+        "week": "{start} - {end}  ·  ↩ Open this {view} in Calendar",
         "invalid": "Unable to understand the date",
         "examples": "Examples: {keyword}, {keyword} 8 2026, {keyword} aug 2026, {keyword} <",
     },
@@ -231,9 +231,9 @@ TEXT = {
         "navigate": "使用 {keyword} < 和 {keyword} > 前后翻月",
         "today": "方括号表示今天",
         "outside": "，圆括号表示跨月日期",
-        "lunar": "；副标题显示农历，节气和节日优先",
+        "lunar": "；副标题按“日期 农历”配对；↩ 打开该周",
         "lunar_unavailable": "；该月超出农历数据支持范围",
-        "week": "{lunar}{start} 至 {end}  ·  ↩ 打开{view}",
+        "week": "{start} 至 {end}  ·  ↩ 打开{view}",
         "invalid": "无法识别日期",
         "examples": "示例：{keyword}、{keyword} 8 2026、{keyword} 2026年8月、{keyword} <",
     },
@@ -524,13 +524,17 @@ def day_cell(day: dt.date, month: int, today: dt.date, settings: Settings) -> st
 def lunar_week_text(
     week: List[dt.date], month: int, settings: Settings
 ) -> str:
-    labels = []
+    pairs = []
     for day in week:
         if day.month != month and not settings.show_outside_days:
-            labels.append("    ")
-        else:
-            labels.append(lunar_label(day))
-    return " ".join(labels).rstrip()
+            continue
+        day_text = f"{day.day:02d}"
+        if day.month != month:
+            day_text = f"({day_text})"
+        label = lunar_label(day)
+        if label:
+            pairs.append(f"{day_text} {label}")
+    return " · ".join(pairs)
 
 
 def month_overlaps_lunar_range(year: int, month: int) -> bool:
@@ -581,23 +585,22 @@ def build_items(
         week_start = week[0]
         week_end = week[-1]
         selected_day = next(day for day in week if day.month == month)
-        lunar_text = ""
+        subtitle = strings["week"].format(
+            start=week_start.isoformat(),
+            end=week_end.isoformat(),
+            view=view_label,
+        )
         if settings.show_lunar:
-            labels = lunar_week_text(week, month, settings)
-            if labels.strip():
-                lunar_text = f"{labels}  ·  "
+            lunar_text = lunar_week_text(week, month, settings)
+            if lunar_text:
+                subtitle = lunar_text
         items.append(
             {
                 "uid": f"calendar-week-{week_start.isoformat()}",
                 "title": " ".join(
                     day_cell(day, month, today, settings) for day in week
                 ).rstrip(),
-                "subtitle": strings["week"].format(
-                    lunar=lunar_text,
-                    start=week_start.isoformat(),
-                    end=week_end.isoformat(),
-                    view=view_label,
-                ),
+                "subtitle": subtitle,
                 "arg": selected_day.isoformat(),
                 "valid": True,
             }
@@ -724,10 +727,15 @@ def self_test() -> int:
     assert chinese_items[0]["title"] == "2026 年 八月"
     assert chinese_items[1]["title"].strip().startswith("一")
     assert any("(27)" in item["title"] for item in chinese_items)
-    assert "廿八 廿九 三十 七月 初二 初三 初四" in chinese_items[4]["subtitle"]
-    assert "立秋" in chinese_items[3]["subtitle"]
-    assert "副标题显示农历" in chinese_items[1]["subtitle"]
-    assert "农历" not in build_items("2026年8月", today, no_lunar)[1]["subtitle"]
+    assert (
+        "10 廿八 · 11 廿九 · 12 三十 · 13 七月 · 14 初二 · 15 初三 · 16 初四"
+        == chinese_items[4]["subtitle"]
+    )
+    assert "07 立秋" in chinese_items[3]["subtitle"]
+    assert "日期 农历" in chinese_items[1]["subtitle"]
+    no_lunar_items = build_items("2026年8月", today, no_lunar)
+    assert "农历" not in no_lunar_items[1]["subtitle"]
+    assert "2026-08-02 至 2026-08-08" in no_lunar_items[3]["subtitle"]
     assert "switch view to month view" in applescript_for_view("month")
     json.dumps({"items": chinese_items}, ensure_ascii=False)
 

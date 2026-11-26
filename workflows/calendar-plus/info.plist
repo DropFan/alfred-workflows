@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple Computer//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
 	<key>bundleid</key>
@@ -120,6 +120,27 @@
 		<dict>
 			<key>config</key>
 			<dict>
+				<key>browser</key>
+				<string></string>
+				<key>skipqueryencode</key>
+				<false/>
+				<key>skipvarencode</key>
+				<false/>
+				<key>spaces</key>
+				<string></string>
+				<key>url</key>
+				<string>alfredpreferences://navigateto/workflows&gt;workflow&gt;{const:alfred_workflow_uid}&gt;userconfig</string>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.action.openurl</string>
+			<key>uid</key>
+			<string>F39A8347-3358-4D29-BA69-809F8DC42C5F</string>
+			<key>version</key>
+			<integer>1</integer>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
 				<key>argumenttype</key>
 				<integer>2</integer>
 				<key>keyword</key>
@@ -140,27 +161,6 @@
 			<key>version</key>
 			<integer>1</integer>
 		</dict>
-		<dict>
-			<key>config</key>
-			<dict>
-				<key>browser</key>
-				<string></string>
-				<key>skipqueryencode</key>
-				<false/>
-				<key>skipvarencode</key>
-				<false/>
-				<key>spaces</key>
-				<string></string>
-				<key>url</key>
-				<string>alfredpreferences://navigateto/workflows&gt;workflow&gt;{const:alfred_workflow_uid}&gt;userconfig</string>
-			</dict>
-			<key>type</key>
-			<string>alfred.workflow.action.openurl</string>
-			<key>uid</key>
-			<string>F39A8347-3358-4D29-BA69-809F8DC42C5F</string>
-			<key>version</key>
-			<integer>1</integer>
-		</dict>
 	</array>
 	<key>readme</key>
 	<string>Calendar Plus
@@ -169,7 +169,7 @@
 - cal：当前月
 - cal 8 2026 / cal aug 2026 / cal 2026年8月
 - cal &lt; / cal &gt;：前后翻月
-- 每周副标题显示农历日期；传统节日和二十四节气优先显示
+- 每周副标题以“公历日 农历日”配对显示；传统节日和二十四节气优先显示
 - 在任意周按回车：使用系统 Calendar 打开所配置的日、周或月视图
 
 配置：
@@ -185,30 +185,30 @@
 		<key>ED1869A9-0F3B-43E0-BF61-67EA227573A6</key>
 		<dict>
 			<key>xpos</key>
-			<integer>60</integer>
+			<real>60</real>
 			<key>ypos</key>
-			<integer>80</integer>
+			<real>80</real>
 		</dict>
 		<key>F28E1D0A-AC93-4FB3-B816-FE6B7496C721</key>
 		<dict>
 			<key>xpos</key>
-			<integer>380</integer>
+			<real>380</real>
 			<key>ypos</key>
-			<integer>80</integer>
-		</dict>
-		<key>FC785736-B4C4-4FF6-91B8-75350E17CE49</key>
-		<dict>
-			<key>xpos</key>
-			<integer>60</integer>
-			<key>ypos</key>
-			<integer>260</integer>
+			<real>80</real>
 		</dict>
 		<key>F39A8347-3358-4D29-BA69-809F8DC42C5F</key>
 		<dict>
 			<key>xpos</key>
-			<integer>380</integer>
+			<real>380</real>
 			<key>ypos</key>
-			<integer>260</integer>
+			<real>260</real>
+		</dict>
+		<key>FC785736-B4C4-4FF6-91B8-75350E17CE49</key>
+		<dict>
+			<key>xpos</key>
+			<real>60</real>
+			<key>ypos</key>
+			<real>260</real>
 		</dict>
 	</dict>
 	<key>userconfigurationconfig</key>
@@ -241,8 +241,14 @@
 				<string>6</string>
 				<key>pairs</key>
 				<array>
-					<array><string>Sunday</string><string>6</string></array>
-					<array><string>Monday</string><string>0</string></array>
+					<array>
+						<string>Sunday</string>
+						<string>6</string>
+					</array>
+					<array>
+						<string>Monday</string>
+						<string>0</string>
+					</array>
 				</array>
 			</dict>
 			<key>description</key>
@@ -261,8 +267,14 @@
 				<string>zh</string>
 				<key>pairs</key>
 				<array>
-					<array><string>中文</string><string>zh</string></array>
-					<array><string>English</string><string>en</string></array>
+					<array>
+						<string>中文</string>
+						<string>zh</string>
+					</array>
+					<array>
+						<string>English</string>
+						<string>en</string>
+					</array>
 				</array>
 			</dict>
 			<key>description</key>
@@ -281,9 +293,18 @@
 				<string>week</string>
 				<key>pairs</key>
 				<array>
-					<array><string>Day</string><string>day</string></array>
-					<array><string>Week</string><string>week</string></array>
-					<array><string>Month</string><string>month</string></array>
+					<array>
+						<string>Day</string>
+						<string>day</string>
+					</array>
+					<array>
+						<string>Week</string>
+						<string>week</string>
+					</array>
+					<array>
+						<string>Month</string>
+						<string>month</string>
+					</array>
 				</array>
 			</dict>
 			<key>description</key>
@@ -356,7 +377,7 @@
 	<key>variablesdontexport</key>
 	<array/>
 	<key>version</key>
-	<string>1.1.0</string>
+	<string>1.1.1</string>
 	<key>webaddress</key>
 	<string></string>
 </dict>
