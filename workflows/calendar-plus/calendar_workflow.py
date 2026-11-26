@@ -185,7 +185,7 @@ SOLAR_TERM_ICONS = {
     "秋分": "🍂",
     "寒露": "🌫️",
     "霜降": "🧊",
-    "立冬": "🧣",
+    "立冬": "🌬️",
     "小雪": "🌨️",
     "大雪": "❄️",
     "冬至": "🥟",
@@ -241,7 +241,7 @@ TEXT = {
         "weekdays": ("Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"),
         "header": "{month} {year}",
         "lunar_header": "Lunar {lunar}",
-        "navigate": "Use < , ， 《 for previous; > . 。 》 for next",
+        "navigate": "Previous <    > Next",
         "today": "Today is shown in brackets",
         "outside": "; dates in parentheses are from adjacent months",
         "lunar": "; subtitles pair each date with its lunar date; press ↩ to open the week",
@@ -267,9 +267,9 @@ TEXT = {
             "十二月",
         ),
         "weekdays": ("日", "一", "二", "三", "四", "五", "六"),
-        "header": "{year} 年 {month}",
+        "header": "{year}年{month_number}月",
         "lunar_header": "农历{lunar}",
-        "navigate": "上月：< , ， 《　下月：> . 。 》",
+        "navigate": "上月 <　　> 下月",
         "today": "方括号表示今天",
         "outside": "，圆括号表示跨月日期",
         "lunar": "；副标题按“日期 农历”配对；↩ 打开该周",
@@ -451,8 +451,8 @@ def lunar_month_summary(year: int, month: int) -> str:
         else:
             year_groups.append((lunar_year, [month_name]))
 
-    return "—".join(
-        f"{lunar_year_name(lunar_year)}年{'—'.join(month_names)}"
+    return "至".join(
+        f"{lunar_year_name(lunar_year)}年{'至'.join(month_names)}"
         for lunar_year, month_names in year_groups
     )
 
@@ -642,7 +642,11 @@ def build_items(
     strings = TEXT[settings.language]
     year, month = parse_query(query, today)
     month_name = strings["months"][month]
-    header_title = strings["header"].format(month=month_name, year=year)
+    header_title = strings["header"].format(
+        month=month_name,
+        month_number=month,
+        year=year,
+    )
     if settings.show_lunar:
         lunar_header = lunar_month_summary(year, month)
         if lunar_header:
@@ -837,17 +841,17 @@ def self_test() -> int:
         for name, icon in SOLAR_TERM_ICONS.items()
     )
     assert lunar_year_name(2026) == "丙午"
-    assert lunar_month_summary(2026, 8) == "丙午年六月—七月"
-    assert lunar_month_summary(2026, 2) == "乙巳年腊月—丙午年正月"
+    assert lunar_month_summary(2026, 8) == "丙午年六月至七月"
+    assert lunar_month_summary(2026, 2) == "乙巳年腊月至丙午年正月"
 
     english_items = build_items("aug 2026", today, english)
-    assert english_items[0]["title"] == "August 2026 · Lunar 丙午年六月—七月"
+    assert english_items[0]["title"] == "August 2026 · Lunar 丙午年六月至七月"
     assert english_items[2]["arg"] == "2026-08-01"
     assert any("[07]" in item["title"] for item in english_items)
     assert all(item.get("arg") for item in english_items[2:])
 
     chinese_items = build_items("2026年8月", today, chinese)
-    assert chinese_items[0]["title"] == "2026 年 八月 · 农历丙午年六月—七月"
+    assert chinese_items[0]["title"] == "2026年8月 · 农历丙午年六月至七月"
     assert chinese_items[1]["title"].strip().startswith("一")
     assert any("(27)" in item["title"] for item in chinese_items)
     assert (
@@ -858,7 +862,7 @@ def self_test() -> int:
     assert "日期 农历" in chinese_items[1]["subtitle"]
     assert all("uid" not in item for item in chinese_items[2:])
     no_lunar_items = build_items("2026年8月", today, no_lunar)
-    assert no_lunar_items[0]["title"] == "2026 年 八月"
+    assert no_lunar_items[0]["title"] == "2026年8月"
     assert "农历" not in no_lunar_items[1]["subtitle"]
     assert "2026-08-02 至 2026-08-08" in no_lunar_items[3]["subtitle"]
     assert "switch view to month view" in applescript_for_view("month")
