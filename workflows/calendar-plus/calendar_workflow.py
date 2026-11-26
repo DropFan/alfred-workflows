@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import calendar
 import datetime as dt
+import functools
 import json
 import os
 import re
@@ -16,6 +17,169 @@ from typing import Any, Dict, List, Tuple
 
 MIN_YEAR = 1900
 MAX_YEAR = 9998
+
+LUNAR_START_YEAR = 1900
+LUNAR_BASE_DATE = dt.date(1900, 1, 31)
+
+# Year data for the traditional Chinese calendar. Bits 4-15 describe the
+# twelve month lengths, bits 0-3 identify a leap month, and bit 16 describes
+# the leap-month length. Keeping the data here avoids a runtime dependency.
+LUNAR_YEAR_INFO = (
+    0x04BD8, 0x04AE0, 0x0A570, 0x054D5, 0x0D260, 0x0D950, 0x16554, 0x056A0,
+    0x09AD0, 0x055D2, 0x04AE0, 0x0A5B6, 0x0A4D0, 0x0D250, 0x1D255, 0x0B540,
+    0x0D6A0, 0x0ADA2, 0x095B0, 0x14977, 0x04970, 0x0A4B0, 0x0B4B5, 0x06A50,
+    0x06D40, 0x1AB54, 0x02B60, 0x09570, 0x052F2, 0x04970, 0x06566, 0x0D4A0,
+    0x0EA50, 0x06E95, 0x05AD0, 0x02B60, 0x186E3, 0x092E0, 0x1C8D7, 0x0C950,
+    0x0D4A0, 0x1D8A6, 0x0B550, 0x056A0, 0x1A5B4, 0x025D0, 0x092D0, 0x0D2B2,
+    0x0A950, 0x0B557, 0x06CA0, 0x0B550, 0x15355, 0x04DA0, 0x0A5D0, 0x14573,
+    0x052B0, 0x0A9A8, 0x0E950, 0x06AA0, 0x0AEA6, 0x0AB50, 0x04B60, 0x0AAE4,
+    0x0A570, 0x05260, 0x0F263, 0x0D950, 0x05B57, 0x056A0, 0x096D0, 0x04DD5,
+    0x04AD0, 0x0A4D0, 0x0D4D4, 0x0D250, 0x0D558, 0x0B540, 0x0B5A0, 0x195A6,
+    0x095B0, 0x049B0, 0x0A974, 0x0A4B0, 0x0B27A, 0x06A50, 0x06D40, 0x0AF46,
+    0x0AB60, 0x09570, 0x04AF5, 0x04970, 0x064B0, 0x074A3, 0x0EA50, 0x06B58,
+    0x05AC0, 0x0AB60, 0x096D5, 0x092E0, 0x0C960, 0x0D954, 0x0D4A0, 0x0DA50,
+    0x07552, 0x056A0, 0x0ABB7, 0x025D0, 0x092D0, 0x0CAB5, 0x0A950, 0x0B4A0,
+    0x0BAA4, 0x0AD50, 0x055D9, 0x04BA0, 0x0A5B0, 0x15176, 0x052B0, 0x0A930,
+    0x07954, 0x06AA0, 0x0AD50, 0x05B52, 0x04B60, 0x0A6E6, 0x0A4E0, 0x0D260,
+    0x0EA65, 0x0D530, 0x05AA0, 0x076A3, 0x096D0, 0x04AFB, 0x04AD0, 0x0A4D0,
+    0x1D0B6, 0x0D250, 0x0D520, 0x0DD45, 0x0B5A0, 0x056D0, 0x055B2, 0x049B0,
+    0x0A577, 0x0A4B0, 0x0AA50, 0x1B255, 0x06D20, 0x0ADA0, 0x14B63, 0x09370,
+    0x049F8, 0x04970, 0x064B0, 0x168A6, 0x0EA50, 0x06AA0, 0x1A6C4, 0x0AAE0,
+    0x092E0, 0x0D2E3, 0x0C960, 0x0D557, 0x0D4A0, 0x0DA50, 0x05D55, 0x056A0,
+    0x0A6D0, 0x055D4, 0x052D0, 0x0A9B8, 0x0A950, 0x0B4A0, 0x0B6A6, 0x0AD50,
+    0x055A0, 0x0ABA4, 0x0A5B0, 0x052B0, 0x0B273, 0x06930, 0x07337, 0x06AA0,
+    0x0AD50, 0x14B55, 0x04B60, 0x0A570, 0x054E4, 0x0D160, 0x0E968, 0x0D520,
+    0x0DAA0, 0x16AA6, 0x056D0, 0x04AE0, 0x0A9D4, 0x0A2D0, 0x0D150, 0x0F252,
+)
+LUNAR_END_YEAR = LUNAR_START_YEAR + len(LUNAR_YEAR_INFO) - 1
+
+LUNAR_MONTH_NAMES = (
+    "",
+    "正月",
+    "二月",
+    "三月",
+    "四月",
+    "五月",
+    "六月",
+    "七月",
+    "八月",
+    "九月",
+    "十月",
+    "冬月",
+    "腊月",
+)
+LUNAR_LEAP_MONTH_NAMES = (
+    "",
+    "闰正",
+    "闰二",
+    "闰三",
+    "闰四",
+    "闰五",
+    "闰六",
+    "闰七",
+    "闰八",
+    "闰九",
+    "闰十",
+    "闰冬",
+    "闰腊",
+)
+LUNAR_DAY_NAMES = (
+    "",
+    "初一",
+    "初二",
+    "初三",
+    "初四",
+    "初五",
+    "初六",
+    "初七",
+    "初八",
+    "初九",
+    "初十",
+    "十一",
+    "十二",
+    "十三",
+    "十四",
+    "十五",
+    "十六",
+    "十七",
+    "十八",
+    "十九",
+    "二十",
+    "廿一",
+    "廿二",
+    "廿三",
+    "廿四",
+    "廿五",
+    "廿六",
+    "廿七",
+    "廿八",
+    "廿九",
+    "三十",
+)
+LUNAR_FESTIVALS = {
+    (1, 1): "春节",
+    (1, 15): "元宵",
+    (5, 5): "端午",
+    (7, 7): "七夕",
+    (7, 15): "中元",
+    (8, 15): "中秋",
+    (9, 9): "重阳",
+    (12, 8): "腊八",
+}
+
+SOLAR_TERM_NAMES = (
+    "小寒",
+    "大寒",
+    "立春",
+    "雨水",
+    "惊蛰",
+    "春分",
+    "清明",
+    "谷雨",
+    "立夏",
+    "小满",
+    "芒种",
+    "夏至",
+    "小暑",
+    "大暑",
+    "立秋",
+    "处暑",
+    "白露",
+    "秋分",
+    "寒露",
+    "霜降",
+    "立冬",
+    "小雪",
+    "大雪",
+    "冬至",
+)
+SOLAR_TERM_MINUTES = (
+    0,
+    21208,
+    42467,
+    63836,
+    85337,
+    107014,
+    128867,
+    150921,
+    173149,
+    195551,
+    218072,
+    240693,
+    263343,
+    285989,
+    308563,
+    331033,
+    353350,
+    375494,
+    397447,
+    419210,
+    440795,
+    462224,
+    483532,
+    504758,
+)
+SOLAR_TERM_BASE = dt.datetime(1900, 1, 6, 2, 5)
 
 
 TEXT = {
@@ -39,7 +203,10 @@ TEXT = {
         "header": "{month} {year}",
         "navigate": "Use {keyword} < and {keyword} > to move between months",
         "today": "Today is shown in brackets",
-        "week": "{start} - {end}  |  Enter to open this {view} in Calendar",
+        "outside": "; dates in parentheses are from adjacent months",
+        "lunar": "; subtitles show the Chinese lunar calendar, festivals, and solar terms",
+        "lunar_unavailable": "; this month is outside the supported lunar date range",
+        "week": "{lunar}{start} - {end}  ·  ↩ Open this {view} in Calendar",
         "invalid": "Unable to understand the date",
         "examples": "Examples: {keyword}, {keyword} 8 2026, {keyword} aug 2026, {keyword} <",
     },
@@ -62,8 +229,11 @@ TEXT = {
         "weekdays": ("日", "一", "二", "三", "四", "五", "六"),
         "header": "{year} 年 {month}",
         "navigate": "使用 {keyword} < 和 {keyword} > 前后翻月",
-        "today": "方括号表示今天，圆括号表示跨月日期",
-        "week": "{start} 至 {end}  |  回车在系统日历中打开{view}",
+        "today": "方括号表示今天",
+        "outside": "，圆括号表示跨月日期",
+        "lunar": "；副标题显示农历，节气和节日优先",
+        "lunar_unavailable": "；该月超出农历数据支持范围",
+        "week": "{lunar}{start} 至 {end}  ·  ↩ 打开{view}",
         "invalid": "无法识别日期",
         "examples": "示例：{keyword}、{keyword} 8 2026、{keyword} 2026年8月、{keyword} <",
     },
@@ -85,6 +255,129 @@ class QueryError(ValueError):
     """Raised when a calendar query cannot be parsed."""
 
 
+@dataclass(frozen=True)
+class LunarDate:
+    year: int
+    month: int
+    day: int
+    is_leap_month: bool = False
+
+
+def lunar_year_info(year: int) -> int:
+    if not LUNAR_START_YEAR <= year <= LUNAR_END_YEAR:
+        raise ValueError(f"Lunar year out of range: {year}")
+    return LUNAR_YEAR_INFO[year - LUNAR_START_YEAR]
+
+
+def lunar_leap_month(year: int) -> int:
+    return lunar_year_info(year) & 0xF
+
+
+def lunar_leap_days(year: int) -> int:
+    if lunar_leap_month(year) == 0:
+        return 0
+    return 30 if lunar_year_info(year) & 0x10000 else 29
+
+
+def lunar_month_days(year: int, month: int) -> int:
+    if not 1 <= month <= 12:
+        raise ValueError(f"Lunar month out of range: {month}")
+    return 30 if lunar_year_info(year) & (0x10000 >> month) else 29
+
+
+def lunar_year_days(year: int) -> int:
+    info = lunar_year_info(year)
+    days = 348
+    mask = 0x8000
+    while mask > 0x8:
+        if info & mask:
+            days += 1
+        mask >>= 1
+    return days + lunar_leap_days(year)
+
+
+LUNAR_SUPPORTED_DAYS = sum(
+    lunar_year_days(year) for year in range(LUNAR_START_YEAR, LUNAR_END_YEAR + 1)
+)
+LUNAR_LAST_DATE = LUNAR_BASE_DATE + dt.timedelta(days=LUNAR_SUPPORTED_DAYS - 1)
+
+
+@functools.lru_cache(maxsize=4096)
+def lunar_from_solar(day: dt.date) -> LunarDate:
+    if not LUNAR_BASE_DATE <= day <= LUNAR_LAST_DATE:
+        raise ValueError(f"Solar date outside lunar data range: {day.isoformat()}")
+
+    offset = (day - LUNAR_BASE_DATE).days
+    year = LUNAR_START_YEAR
+    while year <= LUNAR_END_YEAR:
+        days_in_year = lunar_year_days(year)
+        if offset < days_in_year:
+            break
+        offset -= days_in_year
+        year += 1
+
+    month = 1
+    leap_month = lunar_leap_month(year)
+    is_leap_month = False
+    while month <= 12:
+        days_in_month = (
+            lunar_leap_days(year)
+            if is_leap_month
+            else lunar_month_days(year, month)
+        )
+        if offset < days_in_month:
+            break
+        offset -= days_in_month
+
+        if leap_month == month and not is_leap_month:
+            is_leap_month = True
+        else:
+            if is_leap_month:
+                is_leap_month = False
+            month += 1
+
+    return LunarDate(year, month, offset + 1, is_leap_month)
+
+
+@functools.lru_cache(maxsize=256)
+def solar_terms_for_year(year: int) -> Dict[dt.date, str]:
+    if not LUNAR_START_YEAR <= year <= LUNAR_END_YEAR:
+        return {}
+
+    result: Dict[dt.date, str] = {}
+    year_offset_ms = 31_556_925_974.7 * (year - LUNAR_START_YEAR)
+    for name, minutes in zip(SOLAR_TERM_NAMES, SOLAR_TERM_MINUTES):
+        moment = SOLAR_TERM_BASE + dt.timedelta(
+            milliseconds=year_offset_ms + minutes * 60_000
+        )
+        result[moment.date()] = name
+    return result
+
+
+def lunar_label(day: dt.date) -> str:
+    try:
+        lunar = lunar_from_solar(day)
+    except ValueError:
+        return ""
+
+    if not lunar.is_leap_month:
+        festival = LUNAR_FESTIVALS.get((lunar.month, lunar.day))
+        if festival:
+            return festival
+        if lunar.month == 12 and lunar.day == lunar_month_days(lunar.year, 12):
+            return "除夕"
+
+    solar_term = solar_terms_for_year(day.year).get(day)
+    if solar_term:
+        return solar_term
+
+    if lunar.day == 1:
+        if lunar.is_leap_month:
+            return LUNAR_LEAP_MONTH_NAMES[lunar.month]
+        return LUNAR_MONTH_NAMES[lunar.month]
+    return LUNAR_DAY_NAMES[lunar.day]
+
+
 def env_bool(name: str, default: bool) -> bool:
     value = os.getenv(name)
     if value is None:
@@ -100,6 +393,7 @@ class Settings:
     calendar_view: str = "week"
     highlight_today: bool = True
     show_outside_days: bool = False
+    show_lunar: bool = True
 
     @classmethod
     def from_environment(cls) -> "Settings":
@@ -127,6 +421,7 @@ class Settings:
             calendar_view=calendar_view,
             highlight_today=env_bool("highlight_today", True),
             show_outside_days=env_bool("show_outside_days", False),
+            show_lunar=env_bool("show_lunar", True),
         )
 
 
@@ -226,6 +521,24 @@ def day_cell(day: dt.date, month: int, today: dt.date, settings: Settings) -> st
     return f" {day.day:02d} "
 
 
+def lunar_week_text(
+    week: List[dt.date], month: int, settings: Settings
+) -> str:
+    labels = []
+    for day in week:
+        if day.month != month and not settings.show_outside_days:
+            labels.append("    ")
+        else:
+            labels.append(lunar_label(day))
+    return " ".join(labels).rstrip()
+
+
+def month_overlaps_lunar_range(year: int, month: int) -> bool:
+    month_start = dt.date(year, month, 1)
+    month_end = dt.date(year, month, calendar.monthrange(year, month)[1])
+    return month_start <= LUNAR_LAST_DATE and month_end >= LUNAR_BASE_DATE
+
+
 def build_items(
     query: str,
     today: dt.date | None = None,
@@ -238,6 +551,15 @@ def build_items(
     month_name = strings["months"][month]
     weeks = calendar.Calendar(settings.first_weekday).monthdatescalendar(year, month)
     view_label = VIEW_LABELS[settings.language][settings.calendar_view]
+    calendar_hint = strings["today"]
+    if settings.show_outside_days:
+        calendar_hint += strings["outside"]
+    if settings.show_lunar:
+        calendar_hint += (
+            strings["lunar"]
+            if month_overlaps_lunar_range(year, month)
+            else strings["lunar_unavailable"]
+        )
 
     items: List[Dict[str, Any]] = [
         {
@@ -250,7 +572,7 @@ def build_items(
         {
             "uid": "calendar-weekdays",
             "title": " ".join(f" {name:^2} " for name in ordered_weekdays(settings)),
-            "subtitle": strings["today"],
+            "subtitle": calendar_hint,
             "valid": False,
         },
     ]
@@ -259,6 +581,11 @@ def build_items(
         week_start = week[0]
         week_end = week[-1]
         selected_day = next(day for day in week if day.month == month)
+        lunar_text = ""
+        if settings.show_lunar:
+            labels = lunar_week_text(week, month, settings)
+            if labels.strip():
+                lunar_text = f"{labels}  ·  "
         items.append(
             {
                 "uid": f"calendar-week-{week_start.isoformat()}",
@@ -266,6 +593,7 @@ def build_items(
                     day_cell(day, month, today, settings) for day in week
                 ).rstrip(),
                 "subtitle": strings["week"].format(
+                    lunar=lunar_text,
                     start=week_start.isoformat(),
                     end=week_end.isoformat(),
                     view=view_label,
@@ -366,6 +694,7 @@ def self_test() -> int:
         calendar_view="month",
         show_outside_days=True,
     )
+    no_lunar = Settings(language="zh", show_lunar=False)
 
     assert parse_query("", today) == (2026, 8)
     assert parse_query("aug 2026", today) == (2026, 8)
@@ -374,6 +703,16 @@ def self_test() -> int:
     assert parse_query("<", today) == (2026, 7)
     assert parse_query(">>", today) == (2026, 10)
     assert parse_query("jan 2027 <", today) == (2026, 12)
+
+    assert LUNAR_END_YEAR == 2099
+    assert lunar_from_solar(dt.date(1900, 1, 31)) == LunarDate(1900, 1, 1)
+    assert lunar_from_solar(dt.date(2026, 2, 17)) == LunarDate(2026, 1, 1)
+    assert lunar_from_solar(dt.date(2026, 8, 10)) == LunarDate(2026, 6, 28)
+    assert lunar_from_solar(dt.date(2026, 9, 25)) == LunarDate(2026, 8, 15)
+    assert lunar_label(dt.date(2026, 2, 17)) == "春节"
+    assert lunar_label(dt.date(2026, 9, 25)) == "中秋"
+    assert lunar_label(dt.date(2026, 8, 7)) == "立秋"
+    assert solar_terms_for_year(2026)[dt.date(2026, 4, 5)] == "清明"
 
     english_items = build_items("aug 2026", today, english)
     assert english_items[0]["title"] == "August 2026"
@@ -385,6 +724,10 @@ def self_test() -> int:
     assert chinese_items[0]["title"] == "2026 年 八月"
     assert chinese_items[1]["title"].strip().startswith("一")
     assert any("(27)" in item["title"] for item in chinese_items)
+    assert "廿八 廿九 三十 七月 初二 初三 初四" in chinese_items[4]["subtitle"]
+    assert "立秋" in chinese_items[3]["subtitle"]
+    assert "副标题显示农历" in chinese_items[1]["subtitle"]
+    assert "农历" not in build_items("2026年8月", today, no_lunar)[1]["subtitle"]
     assert "switch view to month view" in applescript_for_view("month")
     json.dumps({"items": chinese_items}, ensure_ascii=False)
 

@@ -36,7 +36,7 @@
 	<key>createdby</key>
 	<string>Tiger</string>
 	<key>description</key>
-	<string>Configurable monthly calendar with native Calendar integration</string>
+	<string>Monthly calendar with lunar dates, festivals, solar terms, and native Calendar integration</string>
 	<key>disabled</key>
 	<false/>
 	<key>name</key>
@@ -169,11 +169,12 @@
 - cal：当前月
 - cal 8 2026 / cal aug 2026 / cal 2026年8月
 - cal &lt; / cal &gt;：前后翻月
+- 每周副标题显示农历日期；传统节日和二十四节气优先显示
 - 在任意周按回车：使用系统 Calendar 打开所配置的日、周或月视图
 
 配置：
 - calconfig：打开 workflow 配置
-- 可配置关键词、周起始日、中英文、默认日历视图、今日高亮和跨月日期显示
+- 可配置关键词、周起始日、中英文、默认日历视图、农历显示、今日高亮和跨月日期显示
 
 运行环境：
 - macOS 12 或更高版本
@@ -317,6 +318,25 @@
 			<key>config</key>
 			<dict>
 				<key>default</key>
+				<true/>
+				<key>required</key>
+				<false/>
+				<key>text</key>
+				<string>Show lunar dates, traditional festivals, and solar terms</string>
+			</dict>
+			<key>description</key>
+			<string>Show the Chinese lunar calendar in each week's subtitle.</string>
+			<key>label</key>
+			<string>Lunar Calendar</string>
+			<key>type</key>
+			<string>checkbox</string>
+			<key>variable</key>
+			<string>show_lunar</string>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>default</key>
 				<false/>
 				<key>required</key>
 				<false/>
@@ -336,7 +356,7 @@
 	<key>variablesdontexport</key>
 	<array/>
 	<key>version</key>
-	<string>1.0.0</string>
+	<string>1.1.0</string>
 	<key>webaddress</key>
 	<string></string>
 </dict>
