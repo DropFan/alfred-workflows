@@ -128,6 +128,17 @@ LUNAR_FESTIVALS = {
     (9, 9): "重阳",
     (12, 8): "腊八",
 }
+LUNAR_FESTIVAL_ICONS = {
+    "除夕": "🧨",
+    "春节": "🧧",
+    "元宵": "🏮",
+    "端午": "🐉",
+    "七夕": "💞",
+    "中元": "🕯️",
+    "中秋": "🌕",
+    "重阳": "⛰️",
+    "腊八": "🥣",
+}
 
 SOLAR_TERM_NAMES = (
     "小寒",
@@ -155,6 +166,32 @@ SOLAR_TERM_NAMES = (
     "大雪",
     "冬至",
 )
+SOLAR_TERM_ICONS = {
+    "立春": "🌱",
+    "雨水": "🌧️",
+    "惊蛰": "⚡",
+    "春分": "🌸",
+    "清明": "🌿",
+    "谷雨": "🌦️",
+    "立夏": "🌳",
+    "小满": "🌾",
+    "芒种": "🚜",
+    "夏至": "☀️",
+    "小暑": "🌡️",
+    "大暑": "🥵",
+    "立秋": "🍃",
+    "处暑": "🌤️",
+    "白露": "💧",
+    "秋分": "🍂",
+    "寒露": "🌫️",
+    "霜降": "🧊",
+    "立冬": "🧣",
+    "小雪": "🌨️",
+    "大雪": "❄️",
+    "冬至": "🥟",
+    "小寒": "🥶",
+    "大寒": "🧤",
+}
 SOLAR_TERM_MINUTES = (
     0,
     21208,
@@ -367,13 +404,13 @@ def lunar_label(day: dt.date) -> str:
     if not lunar.is_leap_month:
         festival = LUNAR_FESTIVALS.get((lunar.month, lunar.day))
         if festival:
-            return festival
+            return f"{LUNAR_FESTIVAL_ICONS[festival]}{festival}"
         if lunar.month == 12 and lunar.day == lunar_month_days(lunar.year, 12):
-            return "除夕"
+            return f"{LUNAR_FESTIVAL_ICONS['除夕']}除夕"
 
     solar_term = solar_terms_for_year(day.year).get(day)
     if solar_term:
-        return solar_term
+        return f"{SOLAR_TERM_ICONS[solar_term]}{solar_term}"
 
     if lunar.day == 1:
         if lunar.is_leap_month:
@@ -780,10 +817,25 @@ def self_test() -> int:
     assert lunar_from_solar(dt.date(2026, 2, 17)) == LunarDate(2026, 1, 1)
     assert lunar_from_solar(dt.date(2026, 8, 10)) == LunarDate(2026, 6, 28)
     assert lunar_from_solar(dt.date(2026, 9, 25)) == LunarDate(2026, 8, 15)
-    assert lunar_label(dt.date(2026, 2, 17)) == "春节"
-    assert lunar_label(dt.date(2026, 9, 25)) == "中秋"
-    assert lunar_label(dt.date(2026, 8, 7)) == "立秋"
+    assert lunar_label(dt.date(2026, 2, 16)) == "🧨除夕"
+    assert lunar_label(dt.date(2026, 2, 17)) == "🧧春节"
+    assert lunar_label(dt.date(2026, 9, 25)) == "🌕中秋"
+    assert lunar_label(dt.date(2026, 8, 7)) == "🍃立秋"
     assert solar_terms_for_year(2026)[dt.date(2026, 4, 5)] == "清明"
+    assert set(LUNAR_FESTIVAL_ICONS) == set(LUNAR_FESTIVALS.values()) | {"除夕"}
+    assert set(SOLAR_TERM_ICONS) == set(SOLAR_TERM_NAMES)
+    labels_2026 = {
+        lunar_label(dt.date(2026, 1, 1) + dt.timedelta(days=offset))
+        for offset in range(365)
+    }
+    assert all(
+        f"{icon}{name}" in labels_2026
+        for name, icon in LUNAR_FESTIVAL_ICONS.items()
+    )
+    assert all(
+        f"{icon}{name}" in labels_2026
+        for name, icon in SOLAR_TERM_ICONS.items()
+    )
     assert lunar_year_name(2026) == "丙午"
     assert lunar_month_summary(2026, 8) == "丙午年六月—七月"
     assert lunar_month_summary(2026, 2) == "乙巳年腊月—丙午年正月"
@@ -802,7 +854,7 @@ def self_test() -> int:
         "10 廿八 · 11 廿九 · 12 三十 · 13 七月 · 14 初二 · 15 初三 · 16 初四"
         == chinese_items[4]["subtitle"]
     )
-    assert "07 立秋" in chinese_items[3]["subtitle"]
+    assert "07 🍃立秋" in chinese_items[3]["subtitle"]
     assert "日期 农历" in chinese_items[1]["subtitle"]
     assert all("uid" not in item for item in chinese_items[2:])
     no_lunar_items = build_items("2026年8月", today, no_lunar)
