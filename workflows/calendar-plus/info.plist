@@ -1,0 +1,343 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple Computer//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>bundleid</key>
+	<string>com.tiger.alfred.calendar</string>
+	<key>connections</key>
+	<dict>
+		<key>ED1869A9-0F3B-43E0-BF61-67EA227573A6</key>
+		<array>
+			<dict>
+				<key>destinationuid</key>
+				<string>F28E1D0A-AC93-4FB3-B816-FE6B7496C721</string>
+				<key>modifiers</key>
+				<integer>0</integer>
+				<key>modifiersubtext</key>
+				<string></string>
+				<key>vitoclose</key>
+				<false/>
+			</dict>
+		</array>
+		<key>FC785736-B4C4-4FF6-91B8-75350E17CE49</key>
+		<array>
+			<dict>
+				<key>destinationuid</key>
+				<string>F39A8347-3358-4D29-BA69-809F8DC42C5F</string>
+				<key>modifiers</key>
+				<integer>0</integer>
+				<key>modifiersubtext</key>
+				<string></string>
+				<key>vitoclose</key>
+				<false/>
+			</dict>
+		</array>
+	</dict>
+	<key>createdby</key>
+	<string>Tiger</string>
+	<key>description</key>
+	<string>Configurable monthly calendar with native Calendar integration</string>
+	<key>disabled</key>
+	<false/>
+	<key>name</key>
+	<string>Calendar Plus</string>
+	<key>objects</key>
+	<array>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>alfredfiltersresults</key>
+				<false/>
+				<key>alfredfiltersresultsmatchmode</key>
+				<integer>0</integer>
+				<key>argumenttreatemptyqueryasnil</key>
+				<false/>
+				<key>argumenttrimmode</key>
+				<integer>0</integer>
+				<key>argumenttype</key>
+				<integer>1</integer>
+				<key>escaping</key>
+				<integer>102</integer>
+				<key>keyword</key>
+				<string>{var:calendar_keyword}</string>
+				<key>queuedelaycustom</key>
+				<integer>1</integer>
+				<key>queuedelayimmediatelyinitially</key>
+				<true/>
+				<key>queuedelaymode</key>
+				<integer>0</integer>
+				<key>queuemode</key>
+				<integer>2</integer>
+				<key>runningsubtext</key>
+				<string>Building calendar...</string>
+				<key>script</key>
+				<string>/usr/bin/python3 calendar_workflow.py filter "$1"</string>
+				<key>scriptargtype</key>
+				<integer>1</integer>
+				<key>scriptfile</key>
+				<string></string>
+				<key>skipuniversalaction</key>
+				<true/>
+				<key>subtext</key>
+				<string>Browse months and open a selected date in Calendar</string>
+				<key>title</key>
+				<string>Calendar Plus</string>
+				<key>type</key>
+				<integer>0</integer>
+				<key>withspace</key>
+				<true/>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.input.scriptfilter</string>
+			<key>uid</key>
+			<string>ED1869A9-0F3B-43E0-BF61-67EA227573A6</string>
+			<key>version</key>
+			<integer>3</integer>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>concurrently</key>
+				<false/>
+				<key>escaping</key>
+				<integer>0</integer>
+				<key>script</key>
+				<string>/usr/bin/python3 calendar_workflow.py open "$1"</string>
+				<key>scriptargtype</key>
+				<integer>1</integer>
+				<key>scriptfile</key>
+				<string></string>
+				<key>type</key>
+				<integer>0</integer>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.action.script</string>
+			<key>uid</key>
+			<string>F28E1D0A-AC93-4FB3-B816-FE6B7496C721</string>
+			<key>version</key>
+			<integer>2</integer>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>argumenttype</key>
+				<integer>2</integer>
+				<key>keyword</key>
+				<string>calconfig</string>
+				<key>skipuniversalaction</key>
+				<true/>
+				<key>subtext</key>
+				<string>Open Calendar Plus workflow settings</string>
+				<key>text</key>
+				<string>Configure Calendar Plus</string>
+				<key>withspace</key>
+				<false/>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.input.keyword</string>
+			<key>uid</key>
+			<string>FC785736-B4C4-4FF6-91B8-75350E17CE49</string>
+			<key>version</key>
+			<integer>1</integer>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>browser</key>
+				<string></string>
+				<key>skipqueryencode</key>
+				<false/>
+				<key>skipvarencode</key>
+				<false/>
+				<key>spaces</key>
+				<string></string>
+				<key>url</key>
+				<string>alfredpreferences://navigateto/workflows&gt;workflow&gt;{const:alfred_workflow_uid}&gt;userconfig</string>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.action.openurl</string>
+			<key>uid</key>
+			<string>F39A8347-3358-4D29-BA69-809F8DC42C5F</string>
+			<key>version</key>
+			<integer>1</integer>
+		</dict>
+	</array>
+	<key>readme</key>
+	<string>Calendar Plus
+
+查询：
+- cal：当前月
+- cal 8 2026 / cal aug 2026 / cal 2026年8月
+- cal &lt; / cal &gt;：前后翻月
+- 在任意周按回车：使用系统 Calendar 打开所配置的日、周或月视图
+
+配置：
+- calconfig：打开 workflow 配置
+- 可配置关键词、周起始日、中英文、默认日历视图、今日高亮和跨月日期显示
+
+运行环境：
+- macOS 12 或更高版本
+- /usr/bin/python3
+- 不依赖第三方 Python 包</string>
+	<key>uidata</key>
+	<dict>
+		<key>ED1869A9-0F3B-43E0-BF61-67EA227573A6</key>
+		<dict>
+			<key>xpos</key>
+			<integer>60</integer>
+			<key>ypos</key>
+			<integer>80</integer>
+		</dict>
+		<key>F28E1D0A-AC93-4FB3-B816-FE6B7496C721</key>
+		<dict>
+			<key>xpos</key>
+			<integer>380</integer>
+			<key>ypos</key>
+			<integer>80</integer>
+		</dict>
+		<key>FC785736-B4C4-4FF6-91B8-75350E17CE49</key>
+		<dict>
+			<key>xpos</key>
+			<integer>60</integer>
+			<key>ypos</key>
+			<integer>260</integer>
+		</dict>
+		<key>F39A8347-3358-4D29-BA69-809F8DC42C5F</key>
+		<dict>
+			<key>xpos</key>
+			<integer>380</integer>
+			<key>ypos</key>
+			<integer>260</integer>
+		</dict>
+	</dict>
+	<key>userconfigurationconfig</key>
+	<array>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>default</key>
+				<string>cal</string>
+				<key>placeholder</key>
+				<string>cal</string>
+				<key>required</key>
+				<true/>
+				<key>trim</key>
+				<true/>
+			</dict>
+			<key>description</key>
+			<string>Keyword used to show the calendar.</string>
+			<key>label</key>
+			<string>Keyword</string>
+			<key>type</key>
+			<string>textfield</string>
+			<key>variable</key>
+			<string>calendar_keyword</string>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>default</key>
+				<string>6</string>
+				<key>pairs</key>
+				<array>
+					<array><string>Sunday</string><string>6</string></array>
+					<array><string>Monday</string><string>0</string></array>
+				</array>
+			</dict>
+			<key>description</key>
+			<string>Choose the first day shown in each week.</string>
+			<key>label</key>
+			<string>First Day of Week</string>
+			<key>type</key>
+			<string>popupbutton</string>
+			<key>variable</key>
+			<string>first_weekday</string>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>default</key>
+				<string>zh</string>
+				<key>pairs</key>
+				<array>
+					<array><string>中文</string><string>zh</string></array>
+					<array><string>English</string><string>en</string></array>
+				</array>
+			</dict>
+			<key>description</key>
+			<string>Language used for month names and workflow messages.</string>
+			<key>label</key>
+			<string>Language</string>
+			<key>type</key>
+			<string>popupbutton</string>
+			<key>variable</key>
+			<string>language</string>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>default</key>
+				<string>week</string>
+				<key>pairs</key>
+				<array>
+					<array><string>Day</string><string>day</string></array>
+					<array><string>Week</string><string>week</string></array>
+					<array><string>Month</string><string>month</string></array>
+				</array>
+			</dict>
+			<key>description</key>
+			<string>Calendar view opened after selecting a result.</string>
+			<key>label</key>
+			<string>Open Calendar View</string>
+			<key>type</key>
+			<string>popupbutton</string>
+			<key>variable</key>
+			<string>calendar_view</string>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>default</key>
+				<true/>
+				<key>required</key>
+				<false/>
+				<key>text</key>
+				<string>Show today in brackets</string>
+			</dict>
+			<key>description</key>
+			<string>Highlight the current date in calendar results.</string>
+			<key>label</key>
+			<string>Highlight Today</string>
+			<key>type</key>
+			<string>checkbox</string>
+			<key>variable</key>
+			<string>highlight_today</string>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>default</key>
+				<false/>
+				<key>required</key>
+				<false/>
+				<key>text</key>
+				<string>Show dates from adjacent months</string>
+			</dict>
+			<key>description</key>
+			<string>Adjacent-month dates are displayed in parentheses.</string>
+			<key>label</key>
+			<string>Outside Dates</string>
+			<key>type</key>
+			<string>checkbox</string>
+			<key>variable</key>
+			<string>show_outside_days</string>
+		</dict>
+	</array>
+	<key>variablesdontexport</key>
+	<array/>
+	<key>version</key>
+	<string>1.0.0</string>
+	<key>webaddress</key>
+	<string></string>
+</dict>
+</plist>
