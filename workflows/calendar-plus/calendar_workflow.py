@@ -596,7 +596,6 @@ def build_items(
                 subtitle = lunar_text
         items.append(
             {
-                "uid": f"calendar-week-{week_start.isoformat()}",
                 "title": " ".join(
                     day_cell(day, month, today, settings) for day in week
                 ).rstrip(),
@@ -733,6 +732,7 @@ def self_test() -> int:
     )
     assert "07 立秋" in chinese_items[3]["subtitle"]
     assert "日期 农历" in chinese_items[1]["subtitle"]
+    assert all("uid" not in item for item in chinese_items[2:])
     no_lunar_items = build_items("2026年8月", today, no_lunar)
     assert "农历" not in no_lunar_items[1]["subtitle"]
     assert "2026-08-02 至 2026-08-08" in no_lunar_items[3]["subtitle"]
