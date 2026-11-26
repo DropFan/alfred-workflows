@@ -31,7 +31,7 @@ scripts/check-workflow.sh workflows/calendar-plus
 # 生成 dist/calendar-plus-v1.8.1.alfredworkflow
 scripts/package-workflow.sh workflows/calendar-plus
 
-# 在 main 已推送且工作区干净时创建 GitHub Release
+# 在 main 已推送且工作区干净时创建签名 tag 和 GitHub Release
 scripts/release-workflow.sh workflows/calendar-plus
 ```
 

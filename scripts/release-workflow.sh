@@ -35,12 +35,19 @@ tag="$slug-v$version"
 artifact="$repo_root/dist/$tag.alfredworkflow"
 
 if git -C "$repo_root" rev-parse "$tag" >/dev/null 2>&1; then
-  echo "Tag already exists: $tag" >&2
-  exit 1
+  git -C "$repo_root" verify-tag "$tag"
+else
+  git -C "$repo_root" tag -s "$tag" -m "$name v$version"
+  git -C "$repo_root" verify-tag "$tag"
 fi
 
 if [[ ! -f "$artifact" ]]; then
   "$repo_root/scripts/package-workflow.sh" "$workflow_dir" "$repo_root/dist"
+fi
+
+if ! git -C "$repo_root" ls-remote --exit-code --tags origin "refs/tags/$tag" \
+  >/dev/null 2>&1; then
+  git -C "$repo_root" push origin "$tag"
 fi
 
 gh release create "$tag" "$artifact" \
