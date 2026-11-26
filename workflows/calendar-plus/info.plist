@@ -170,6 +170,7 @@
 - cal 8 2026 / cal aug 2026 / cal 2026年8月
 - 上月：cal &lt; / cal , / cal ， / cal 《
 - 下月：cal &gt; / cal . / cal 。 / cal 》
+- 年月标题同时显示该公历月覆盖的农历干支年和月份范围
 - 每周副标题以“公历日 农历日”配对显示；传统节日和二十四节气优先显示
 - 在任意周按回车：使用系统 Calendar 打开所配置的日、周或月视图
 
@@ -378,7 +379,7 @@
 	<key>variablesdontexport</key>
 	<array/>
 	<key>version</key>
-	<string>1.2.0</string>
+	<string>1.3.0</string>
 	<key>webaddress</key>
 	<string></string>
 </dict>
