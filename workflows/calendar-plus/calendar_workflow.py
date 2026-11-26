@@ -201,14 +201,14 @@ TEXT = {
         ),
         "weekdays": ("Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"),
         "header": "{month} {year}",
-        "navigate": "Use {keyword} < and {keyword} > to move between months",
+        "navigate": "Use < , ， 《 for previous; > . 。 》 for next",
         "today": "Today is shown in brackets",
         "outside": "; dates in parentheses are from adjacent months",
         "lunar": "; subtitles pair each date with its lunar date; press ↩ to open the week",
         "lunar_unavailable": "; this month is outside the supported lunar date range",
         "week": "{start} - {end}  ·  ↩ Open this {view} in Calendar",
         "invalid": "Unable to understand the date",
-        "examples": "Examples: {keyword}, {keyword} 8 2026, {keyword} aug 2026, {keyword} <",
+        "examples": "Examples: {keyword}, {keyword} 8 2026, {keyword} <, {keyword} .",
     },
     "zh": {
         "months": (
@@ -228,14 +228,14 @@ TEXT = {
         ),
         "weekdays": ("日", "一", "二", "三", "四", "五", "六"),
         "header": "{year} 年 {month}",
-        "navigate": "使用 {keyword} < 和 {keyword} > 前后翻月",
+        "navigate": "上月：< , ， 《　下月：> . 。 》",
         "today": "方括号表示今天",
         "outside": "，圆括号表示跨月日期",
         "lunar": "；副标题按“日期 农历”配对；↩ 打开该周",
         "lunar_unavailable": "；该月超出农历数据支持范围",
         "week": "{start} 至 {end}  ·  ↩ 打开{view}",
         "invalid": "无法识别日期",
-        "examples": "示例：{keyword}、{keyword} 8 2026、{keyword} 2026年8月、{keyword} <",
+        "examples": "示例：{keyword}、{keyword} 8 2026、{keyword} <、{keyword} 。",
     },
 }
 
@@ -465,9 +465,19 @@ def shift_month(year: int, month: int, offset: int) -> Tuple[int, int]:
     return shifted_year, zero_based_month + 1
 
 
+def normalize_navigation_aliases(value: str) -> str:
+    text = value.translate(
+        str.maketrans({"，": "<", "《": "<", "。": ">", "》": ">"})
+    )
+    if re.fullmatch(r"[,.]+", text):
+        return text.translate(str.maketrans({",": "<", ".": ">"}))
+    text = re.sub(r"(?<!\S),(?!\S)", "<", text)
+    return re.sub(r"(?<!\S)\.(?!\S)", ">", text)
+
+
 def parse_query(query: str, today: dt.date | None = None) -> Tuple[int, int]:
     today = today or dt.date.today()
-    text = query.strip()
+    text = normalize_navigation_aliases(query.strip())
     offset = text.count(">") - text.count("<")
     text = text.replace(">", " ").replace("<", " ")
     text = text.replace("年", " ").strip()
@@ -705,6 +715,16 @@ def self_test() -> int:
     assert parse_query("<", today) == (2026, 7)
     assert parse_query(">>", today) == (2026, 10)
     assert parse_query("jan 2027 <", today) == (2026, 12)
+    assert parse_query(",", today) == (2026, 7)
+    assert parse_query("，", today) == (2026, 7)
+    assert parse_query("《", today) == (2026, 7)
+    assert parse_query(".", today) == (2026, 9)
+    assert parse_query("。", today) == (2026, 9)
+    assert parse_query("》", today) == (2026, 9)
+    assert parse_query(",,", today) == (2026, 6)
+    assert parse_query("。。", today) == (2026, 10)
+    assert parse_query("jan 2027 ,", today) == (2026, 12)
+    assert parse_query("aug. 2026", today) == (2026, 8)
 
     assert LUNAR_END_YEAR == 2099
     assert lunar_from_solar(dt.date(1900, 1, 31)) == LunarDate(1900, 1, 1)
