@@ -1,0 +1,358 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>bundleid</key>
+	<string>com.tiger.alfred.weather</string>
+	<key>category</key>
+	<string>Tools</string>
+	<key>connections</key>
+	<dict>
+		<key>1248307E-52B5-4D31-9197-5CBBA8A4781D</key>
+		<array>
+			<dict>
+				<key>destinationuid</key>
+				<string>E911F2B7-AFF8-437E-970A-0278C3F44A83</string>
+				<key>modifiers</key>
+				<integer>0</integer>
+				<key>modifiersubtext</key>
+				<string></string>
+				<key>vitoclose</key>
+				<false/>
+			</dict>
+		</array>
+		<key>98D577E7-083D-4D3A-86C2-171D388ECE7A</key>
+		<array>
+			<dict>
+				<key>destinationuid</key>
+				<string>50ECEDB9-130C-4BC1-B4C6-99CBD3FB885D</string>
+				<key>modifiers</key>
+				<integer>0</integer>
+				<key>modifiersubtext</key>
+				<string></string>
+				<key>vitoclose</key>
+				<false/>
+			</dict>
+		</array>
+	</dict>
+	<key>createdby</key>
+	<string>Tiger</string>
+	<key>description</key>
+	<string>Weather and air quality without Shortcuts or location permissions</string>
+	<key>disabled</key>
+	<false/>
+	<key>name</key>
+	<string>Weather Plus</string>
+	<key>objects</key>
+	<array>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>alfredfiltersresults</key>
+				<false/>
+				<key>alfredfiltersresultsmatchmode</key>
+				<integer>0</integer>
+				<key>argumenttreatemptyqueryasnil</key>
+				<false/>
+				<key>argumenttrimmode</key>
+				<integer>0</integer>
+				<key>argumenttype</key>
+				<integer>1</integer>
+				<key>escaping</key>
+				<integer>102</integer>
+				<key>keyword</key>
+				<string>{var:weather_keyword}||weather</string>
+				<key>queuedelaycustom</key>
+				<integer>1</integer>
+				<key>queuedelayimmediatelyinitially</key>
+				<false/>
+				<key>queuedelaymode</key>
+				<integer>0</integer>
+				<key>queuemode</key>
+				<integer>2</integer>
+				<key>runningsubtext</key>
+				<string>正在获取天气…</string>
+				<key>script</key>
+				<string>/usr/bin/python3 weather.py "$1"</string>
+				<key>scriptargtype</key>
+				<integer>1</integer>
+				<key>scriptfile</key>
+				<string></string>
+				<key>skipuniversalaction</key>
+				<true/>
+				<key>subtext</key>
+				<string>默认当前天气；使用 hourly 或 daily 切换预报</string>
+				<key>title</key>
+				<string>Weather Plus</string>
+				<key>type</key>
+				<integer>0</integer>
+				<key>withspace</key>
+				<true/>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.input.scriptfilter</string>
+			<key>uid</key>
+			<string>98D577E7-083D-4D3A-86C2-171D388ECE7A</string>
+			<key>version</key>
+			<integer>3</integer>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>browser</key>
+				<string></string>
+				<key>skipqueryencode</key>
+				<false/>
+				<key>skipvarencode</key>
+				<false/>
+				<key>spaces</key>
+				<string></string>
+				<key>url</key>
+				<string>{query}</string>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.action.openurl</string>
+			<key>uid</key>
+			<string>50ECEDB9-130C-4BC1-B4C6-99CBD3FB885D</string>
+			<key>version</key>
+			<integer>1</integer>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>argumenttype</key>
+				<integer>2</integer>
+				<key>keyword</key>
+				<string>weatherconfig</string>
+				<key>skipuniversalaction</key>
+				<true/>
+				<key>subtext</key>
+				<string>打开 Weather Plus 设置</string>
+				<key>text</key>
+				<string>配置 Weather Plus</string>
+				<key>withspace</key>
+				<false/>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.input.keyword</string>
+			<key>uid</key>
+			<string>1248307E-52B5-4D31-9197-5CBBA8A4781D</string>
+			<key>version</key>
+			<integer>1</integer>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>browser</key>
+				<string></string>
+				<key>skipqueryencode</key>
+				<false/>
+				<key>skipvarencode</key>
+				<false/>
+				<key>spaces</key>
+				<string></string>
+				<key>url</key>
+				<string>alfredpreferences://navigateto/workflows&gt;workflow&gt;{const:alfred_workflow_uid}&gt;userconfig</string>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.action.openurl</string>
+			<key>uid</key>
+			<string>E911F2B7-AFF8-437E-970A-0278C3F44A83</string>
+			<key>version</key>
+			<integer>1</integer>
+		</dict>
+	</array>
+	<key>readme</key>
+	<string>Weather Plus
+
+用法：
+- wt / wt current：当前天气和空气质量（默认模式）
+- wt hourly：未来小时级预报
+- wt daily：7 日天气预报
+- wt 上海 / wt London：查询指定城市的当前天气
+- wt hourly 上海 / wt daily London：查询指定城市的小时或天级预报
+- wt Paris, FR：用国家代码消除同名城市歧义
+- wt 31.23, 121.47：直接查询经纬度
+- 在查询末尾添加 !：忽略缓存并立即刷新
+- weatherconfig：打开 Workflow 设置
+
+可配置关键词、默认城市、中英文、摄氏/华氏和小时预报数量。
+
+隐私与依赖：
+- 不调用 Shortcuts、AppleScript 或 CoreLocation
+- 不请求 macOS 定位权限
+- 城市只来自明确输入或 Workflow 配置
+- 数据来自 Open-Meteo，无需 API Key
+- 仅使用 macOS 自带的 /usr/bin/python3，不依赖第三方包
+
+缓存：城市解析 30 天，天气 10 分钟，空气质量 15 分钟；网络失败时会回退到已有缓存并明确标记。</string>
+	<key>uidata</key>
+	<dict>
+		<key>1248307E-52B5-4D31-9197-5CBBA8A4781D</key>
+		<dict>
+			<key>xpos</key>
+			<real>80</real>
+			<key>ypos</key>
+			<real>260</real>
+		</dict>
+		<key>50ECEDB9-130C-4BC1-B4C6-99CBD3FB885D</key>
+		<dict>
+			<key>xpos</key>
+			<real>400</real>
+			<key>ypos</key>
+			<real>80</real>
+		</dict>
+		<key>98D577E7-083D-4D3A-86C2-171D388ECE7A</key>
+		<dict>
+			<key>xpos</key>
+			<real>80</real>
+			<key>ypos</key>
+			<real>80</real>
+		</dict>
+		<key>E911F2B7-AFF8-437E-970A-0278C3F44A83</key>
+		<dict>
+			<key>xpos</key>
+			<real>400</real>
+			<key>ypos</key>
+			<real>260</real>
+		</dict>
+	</dict>
+	<key>userconfigurationconfig</key>
+	<array>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>default</key>
+				<string>wt</string>
+				<key>placeholder</key>
+				<string>wt</string>
+				<key>required</key>
+				<true/>
+				<key>trim</key>
+				<true/>
+			</dict>
+			<key>description</key>
+			<string>用于查询天气的关键词。</string>
+			<key>label</key>
+			<string>Keyword</string>
+			<key>type</key>
+			<string>textfield</string>
+			<key>variable</key>
+			<string>weather_keyword</string>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>default</key>
+				<string></string>
+				<key>placeholder</key>
+				<string>上海 / Shanghai / Shanghai, CN</string>
+				<key>required</key>
+				<false/>
+				<key>trim</key>
+				<true/>
+			</dict>
+			<key>description</key>
+			<string>为空时使用 wt 城市名查询；不会自动读取当前位置。</string>
+			<key>label</key>
+			<string>Default City</string>
+			<key>type</key>
+			<string>textfield</string>
+			<key>variable</key>
+			<string>default_city</string>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>default</key>
+				<string>zh</string>
+				<key>pairs</key>
+				<array>
+					<array>
+						<string>中文</string>
+						<string>zh</string>
+					</array>
+					<array>
+						<string>English</string>
+						<string>en</string>
+					</array>
+				</array>
+			</dict>
+			<key>description</key>
+			<string>天气描述和提示语言。</string>
+			<key>label</key>
+			<string>Language</string>
+			<key>type</key>
+			<string>popupbutton</string>
+			<key>variable</key>
+			<string>language</string>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>default</key>
+				<string>metric</string>
+				<key>pairs</key>
+				<array>
+					<array>
+						<string>摄氏 / km/h</string>
+						<string>metric</string>
+					</array>
+					<array>
+						<string>华氏 / mph</string>
+						<string>imperial</string>
+					</array>
+				</array>
+			</dict>
+			<key>description</key>
+			<string>温度、风速和降水单位。</string>
+			<key>label</key>
+			<string>Units</string>
+			<key>type</key>
+			<string>popupbutton</string>
+			<key>variable</key>
+			<string>units</string>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>default</key>
+				<string>6</string>
+				<key>pairs</key>
+				<array>
+					<array>
+						<string>4 小时</string>
+						<string>4</string>
+					</array>
+					<array>
+						<string>6 小时</string>
+						<string>6</string>
+					</array>
+					<array>
+						<string>8 小时</string>
+						<string>8</string>
+					</array>
+					<array>
+						<string>12 小时</string>
+						<string>12</string>
+					</array>
+				</array>
+			</dict>
+			<key>description</key>
+			<string>当前天气后展示的逐小时预报数量。</string>
+			<key>label</key>
+			<string>Hourly Forecast</string>
+			<key>type</key>
+			<string>popupbutton</string>
+			<key>variable</key>
+			<string>hour_count</string>
+		</dict>
+	</array>
+	<key>variablesdontexport</key>
+	<array/>
+	<key>version</key>
+	<string>1.0.0</string>
+	<key>webaddress</key>
+	<string>https://open-meteo.com/</string>
+</dict>
+</plist>
