@@ -7,7 +7,7 @@
 | Workflow | 功能 | 状态 |
 | --- | --- | --- |
 | [Calendar Plus](workflows/calendar-plus/) | 月历、农历、传统节日和二十四节气 | 1.8.1 |
-| [Weather Plus](workflows/weather-plus/) | 当前、小时级和未来天气查询 | 待导入 |
+| [Weather Plus](workflows/weather-plus/) | 当前、小时级和未来天气查询 | 1.0.0 |
 
 ## 目录
 
