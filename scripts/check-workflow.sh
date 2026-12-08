@@ -57,6 +57,12 @@ if [[ -f "$workflow_dir/calendar_workflow.py" ]]; then
   /usr/bin/python3 "$workflow_dir/calendar_workflow.py" self-test
 fi
 
+if [[ -d "$workflow_dir/tests" ]]; then
+  PYTHONDONTWRITEBYTECODE=1 /usr/bin/python3 -m unittest discover \
+    -s "$workflow_dir/tests" \
+    -p "test_*.py"
+fi
+
 if [[ -e "$workflow_dir/prefs.plist" ]]; then
   echo "Refusing to package personal prefs.plist" >&2
   exit 1

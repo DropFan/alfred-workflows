@@ -11,3 +11,10 @@ jobs:
       - uses: actions/checkout@v4
       - name: Check Calendar Plus
         run: scripts/check-workflow.sh workflows/calendar-plus
+
+  weather-plus:
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check Weather Plus
+        run: scripts/check-workflow.sh workflows/weather-plus
