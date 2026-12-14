@@ -166,7 +166,7 @@
 	<string>Weather Plus
 
 用法：
-- wt / wt current：当前天气和空气质量（默认模式）
+- wt / wt current：当前天气、空气质量、未来 3 小时及今明概览（默认模式）
 - wt hourly：未来小时级预报
 - wt daily：7 日天气预报
 - wt 上海 / wt London：查询指定城市的当前天气
@@ -339,7 +339,7 @@
 				</array>
 			</dict>
 			<key>description</key>
-			<string>当前天气后展示的逐小时预报数量。</string>
+			<string>逐小时查询展示的预报数量。</string>
 			<key>label</key>
 			<string>Hourly Forecast</string>
 			<key>type</key>
@@ -351,7 +351,7 @@
 	<key>variablesdontexport</key>
 	<array/>
 	<key>version</key>
-	<string>1.0.0</string>
+	<string>1.1.0</string>
 	<key>webaddress</key>
 	<string>https://open-meteo.com/</string>
 </dict>
