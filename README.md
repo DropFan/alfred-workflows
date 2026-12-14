@@ -8,6 +8,7 @@
 | --- | --- | --- |
 | [Calendar Plus](workflows/calendar-plus/) | 月历、农历、传统节日和二十四节气 | 1.8.1 |
 | [Weather Plus](workflows/weather-plus/) | 当前、小时级和未来天气查询 | 1.1.0 |
+| [Youdao Plus](workflows/youdao-plus/) | 单词释义、句子翻译和美英发音 | 1.0.0 |
 
 ## 目录
 
