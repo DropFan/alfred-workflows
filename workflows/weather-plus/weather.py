@@ -360,6 +360,137 @@ def parse_query(query: str) -> Tuple[str, str]:
     return mode, " ".join(parts).strip()
 
 
+def future_hour_indices(
+    current: Dict[str, Any], hourly: Dict[str, Any], limit: int
+) -> List[int]:
+    try:
+        current_time = (
+            datetime.fromisoformat(str(current.get("time")))
+            if current.get("time")
+            else datetime.min
+        )
+    except ValueError:
+        current_time = datetime.min
+
+    indices: List[int] = []
+    for index, value in enumerate(hourly.get("time") or []):
+        try:
+            if datetime.fromisoformat(str(value)) > current_time:
+                indices.append(index)
+        except ValueError:
+            continue
+        if len(indices) >= limit:
+            break
+    return indices
+
+
+def hourly_overview_item(
+    hourly: Dict[str, Any], indices: List[int], temp_unit: str, language: str
+) -> Optional[Dict[str, Any]]:
+    times = hourly.get("time") or []
+    if not indices:
+        return None
+
+    temperatures: List[float] = []
+    rain_values: List[float] = []
+    details: List[str] = []
+    for index in indices:
+        if index >= len(times):
+            continue
+        time_label = str(times[index]).split("T")[-1]
+        symbol, _ = weather_description(
+            series_value(hourly, "weather_code", index), language
+        )
+        temperature = series_value(hourly, "temperature_2m", index)
+        rain = series_value(hourly, "precipitation_probability", index)
+        try:
+            temperatures.append(float(temperature))
+        except (TypeError, ValueError):
+            pass
+        try:
+            rain_values.append(float(rain))
+        except (TypeError, ValueError):
+            pass
+
+        if language == "zh":
+            details.append(
+                f"{time_label} {symbol} {format_temperature(temperature, temp_unit)}"
+                f" 降雨 {format_number(rain)}%"
+            )
+        else:
+            details.append(
+                f"{time_label} {symbol} {format_temperature(temperature, temp_unit)}"
+                f" Rain {format_number(rain)}%"
+            )
+
+    if not details:
+        return None
+
+    title = f"⏱ 未来 {len(details)} 小时" if language == "zh" else f"⏱ Next {len(details)} hours"
+    if temperatures:
+        low = min(temperatures)
+        high = max(temperatures)
+        low_text = format_number(low, 0)
+        high_text = format_number(high, 0)
+        temperature_range = (
+            f"{low_text}{temp_unit}"
+            if low_text == high_text
+            else f"{low_text}–{high_text}{temp_unit}"
+        )
+        title += f" · {temperature_range}"
+    if rain_values:
+        rain_label = "最高降雨" if language == "zh" else "Rain up to"
+        title += f" · {rain_label} {format_number(max(rain_values))}%"
+    subtitle = " · ".join(details)
+    return item(
+        title,
+        subtitle,
+        uid="current-hourly-overview",
+        copy_text=f"{title}\n{subtitle}",
+    )
+
+
+def daily_forecast_item(
+    daily: Dict[str, Any], index: int, temp_unit: str, language: str, label: str = ""
+) -> Optional[Dict[str, Any]]:
+    daily_times = daily.get("time") or []
+    if index >= len(daily_times):
+        return None
+
+    value = daily_times[index]
+    try:
+        date_value = datetime.fromisoformat(str(value))
+        weekday = (WEEKDAYS_ZH if language == "zh" else WEEKDAYS_EN)[date_value.weekday()]
+    except ValueError:
+        date_value = datetime.min
+        weekday = str(value)
+
+    day_symbol, day_description = weather_description(
+        series_value(daily, "weather_code", index), language
+    )
+    maximum = series_value(daily, "temperature_2m_max", index)
+    minimum = series_value(daily, "temperature_2m_min", index)
+    rain = series_value(daily, "precipitation_probability_max", index)
+    sunrise = str(series_value(daily, "sunrise", index) or "").split("T")[-1]
+    sunset = str(series_value(daily, "sunset", index) or "").split("T")[-1]
+
+    if language == "zh":
+        date_label = label or ("今天" if index == 0 else f"{date_value.month}/{date_value.day}")
+        title = (
+            f"{date_label} {weekday}  {day_symbol} {day_description}"
+            f" · {format_temperature(minimum, temp_unit)}–{format_temperature(maximum, temp_unit)}"
+        )
+        subtitle = f"最高降雨概率 {format_number(rain)}% · 日出 {sunrise} · 日落 {sunset}"
+    else:
+        date_label = label or ("Today" if index == 0 else date_value.strftime("%b %d"))
+        title = (
+            f"{date_label} {weekday}  {day_symbol} {day_description}"
+            f" · {format_temperature(minimum, temp_unit)}–{format_temperature(maximum, temp_unit)}"
+        )
+        subtitle = f"Rain up to {format_number(rain)}% · Sunrise {sunrise} · Sunset {sunset}"
+    return item(title, subtitle, uid=f"day-{value}", copy_text=title)
+
+
 def build_items(
     location: Dict[str, Any],
     forecast: Dict[str, Any],
@@ -439,27 +570,25 @@ def build_items(
         results.append(item(f"🌿 {title}", air_quality_error))
 
     if mode == "current":
+        overview = hourly_overview_item(
+            hourly,
+            future_hour_indices(current, hourly, 3),
+            temp_unit,
+            language,
+        )
+        if overview:
+            results.append(overview)
+
+        labels = ("今天", "明天") if language == "zh" else ("Today", "Tomorrow")
+        for index, label in enumerate(labels):
+            day_item = daily_forecast_item(daily, index, temp_unit, language, label)
+            if day_item:
+                results.append(day_item)
         return results
 
     results = []
     hour_times = hourly.get("time") or []
-    try:
-        current_time = (
-            datetime.fromisoformat(str(current.get("time")))
-            if current.get("time")
-            else datetime.min
-        )
-    except ValueError:
-        current_time = datetime.min
-    future_indices = []
-    for index, value in enumerate(hour_times):
-        try:
-            if datetime.fromisoformat(str(value)) > current_time:
-                future_indices.append(index)
-        except ValueError:
-            continue
-        if len(future_indices) >= hour_count:
-            break
+    future_indices = future_hour_indices(current, hourly, hour_count)
 
     if mode == "hourly":
         section_title = (
@@ -504,37 +633,10 @@ def build_items(
     daily_times = daily.get("time") or []
     daily_title = f"{place} · 7 日预报" if language == "zh" else f"{place} · 7-day forecast"
     results.append(section(daily_title))
-    for index, value in enumerate(daily_times[:7]):
-        try:
-            date_value = datetime.fromisoformat(str(value))
-            weekday = (WEEKDAYS_ZH if language == "zh" else WEEKDAYS_EN)[date_value.weekday()]
-        except ValueError:
-            date_value = datetime.min
-            weekday = str(value)
-        day_symbol, day_description = weather_description(
-            series_value(daily, "weather_code", index), language
-        )
-        maximum = series_value(daily, "temperature_2m_max", index)
-        minimum = series_value(daily, "temperature_2m_min", index)
-        rain = series_value(daily, "precipitation_probability_max", index)
-        sunrise = str(series_value(daily, "sunrise", index) or "").split("T")[-1]
-        sunset = str(series_value(daily, "sunset", index) or "").split("T")[-1]
-        is_today = index == 0
-        if language == "zh":
-            date_label = "今天" if is_today else f"{date_value.month}/{date_value.day}"
-            title = (
-                f"{date_label} {weekday}  {day_symbol} {day_description}"
-                f" · {format_temperature(minimum, temp_unit)}–{format_temperature(maximum, temp_unit)}"
-            )
-            subtitle = f"最高降雨概率 {format_number(rain)}% · 日出 {sunrise} · 日落 {sunset}"
-        else:
-            date_label = "Today" if is_today else date_value.strftime("%b %d")
-            title = (
-                f"{date_label} {weekday}  {day_symbol} {day_description}"
-                f" · {format_temperature(minimum, temp_unit)}–{format_temperature(maximum, temp_unit)}"
-            )
-            subtitle = f"Rain up to {format_number(rain)}% · Sunrise {sunrise} · Sunset {sunset}"
-        results.append(item(title, subtitle, uid=f"day-{value}", copy_text=title))
+    for index, _ in enumerate(daily_times[:7]):
+        day_item = daily_forecast_item(daily, index, temp_unit, language)
+        if day_item:
+            results.append(day_item)
     return results
 
 

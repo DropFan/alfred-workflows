@@ -96,9 +96,20 @@ class FormattingTests(unittest.TestCase):
         self.assertEqual(params["temperature_unit"], ["fahrenheit"])
         self.assertEqual(params["wind_speed_unit"], ["mph"])
 
+    def test_hourly_overview_collapses_equal_display_temperatures(self):
+        hourly = {
+            "time": ["2026-12-14T18:00", "2026-12-14T19:00"],
+            "temperature_2m": [5.5, 5.8],
+            "weather_code": [3, 3],
+            "precipitation_probability": [0, 0],
+        }
+        overview = weather.hourly_overview_item(hourly, [0, 1], "°C", "zh")
+        self.assertIn("6°C", overview["title"])
+        self.assertNotIn("6–6°C", overview["title"])
+
 
 class ResultTests(unittest.TestCase):
-    def test_current_mode_contains_weather_and_air_quality(self):
+    def test_current_mode_contains_weather_air_quality_and_forecast_overview(self):
         items = weather.build_items(
             LOCATION,
             FORECAST,
@@ -109,9 +120,27 @@ class ResultTests(unittest.TestCase):
             "current",
             False,
         )
-        self.assertEqual(len(items), 2)
+        self.assertEqual(len(items), 5)
         self.assertIn("Shanghai", items[0]["title"])
         self.assertIn("空气质量 42", items[1]["title"])
+        self.assertIn("未来 3 小时", items[2]["title"])
+        self.assertIn("最高降雨 60%", items[2]["title"])
+        self.assertIn("今天", items[3]["title"])
+        self.assertIn("明天", items[4]["title"])
+
+    def test_current_mode_tolerates_missing_hourly_and_daily_data(self):
+        items = weather.build_items(
+            LOCATION,
+            {"current": FORECAST["current"], "current_units": FORECAST["current_units"]},
+            None,
+            "",
+            "en",
+            6,
+            "current",
+            False,
+        )
+        self.assertEqual(len(items), 1)
+        self.assertIn("Shanghai", items[0]["title"])
 
     def test_hourly_and_daily_modes_have_expected_rows(self):
         hourly = weather.build_items(
